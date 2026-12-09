@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { PLAN_NAMES, PLAN_PRICES, isPlanSlug } from '@/lib/plans';
+import { PLAN_NAMES, PLAN_PRICES, PLAN_DETAILS, isPlanSlug, type PlanSlug } from '@/lib/plans';
 import { MessageCircle, Mail, MapPin, ArrowRight } from 'lucide-react';
 
 const contactOptions = [
@@ -41,10 +41,12 @@ export default function ContactForm() {
     mensaje: '',
     aceptaPrivacidad: false,
   });
+  const [selectedPlan, setSelectedPlan] = useState<PlanSlug | null>(null);
   // Si llega desde "Elegir plan" (?plan=avanzado), precarga motivo y mensaje.
   useEffect(() => {
     const plan = new URLSearchParams(window.location.search).get('plan');
     if (!isPlanSlug(plan)) return;
+    setSelectedPlan(plan);
     setFormData((prev) => ({
       ...prev,
       motivo: prev.motivo || 'planes',
@@ -181,6 +183,57 @@ export default function ContactForm() {
                 <form onSubmit={handleSubmit}>
                   <h3 className="text-lg font-semibold text-gray-900">Envíanos un mensaje</h3>
                   <p className="mt-1 text-sm text-gray-500">Cuéntanos cómo podemos ayudarte.</p>
+
+                  {selectedPlan && (
+                    <div className="mt-6 rounded-xl border border-blue-100 bg-blue-50/60 p-5">
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <p className="text-xs font-semibold uppercase tracking-wide text-blue-600">Plan seleccionado</p>
+                          <p className="mt-1 text-lg font-bold text-gray-900">
+                            {PLAN_NAMES[selectedPlan]}{' '}
+                            <span className="text-base font-semibold text-gray-700">
+                              {PLAN_PRICES[selectedPlan]}<span className="text-sm font-normal text-gray-500">/mes · IVA incluido</span>
+                            </span>
+                          </p>
+                          <p className="text-xs text-gray-500">{PLAN_DETAILS[selectedPlan].users}</p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedPlan(null)}
+                          className="text-xs text-gray-500 hover:text-gray-700 underline shrink-0"
+                        >
+                          Quitar
+                        </button>
+                      </div>
+                      <ul className="mt-3 space-y-1.5">
+                        {PLAN_DETAILS[selectedPlan].features.map((f, i) => (
+                          <li key={f} className={`flex items-start gap-2 text-xs leading-snug ${PLAN_DETAILS[selectedPlan].bold.includes(i) ? 'font-semibold text-gray-900' : 'text-gray-600'}`}>
+                            <span className="text-blue-600">✓</span>
+                            <span>{f}</span>
+                          </li>
+                        ))}
+                        {PLAN_DETAILS[selectedPlan].notes?.map((n) => (
+                          <li key={n} className="text-xs italic text-gray-500">{n}</li>
+                        ))}
+                      </ul>
+                      <div className="mt-3 flex flex-wrap gap-2 border-t border-blue-100 pt-3 text-xs">
+                        <span className="text-gray-500">Cambiar a:</span>
+                        {(Object.keys(PLAN_NAMES) as PlanSlug[]).filter((k) => k !== selectedPlan).map((k) => (
+                          <button
+                            key={k}
+                            type="button"
+                            onClick={() => {
+                              setSelectedPlan(k);
+                              setFormData((prev) => ({ ...prev, mensaje: `Hola, me interesa el ${PLAN_NAMES[k]} (${PLAN_PRICES[k]}/mes).` }));
+                            }}
+                            className="font-medium text-blue-600 hover:underline"
+                          >
+                            {PLAN_NAMES[k]}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
                   {error && (
                     <div className="mt-6 p-4 bg-red-50 border border-red-200 rounded-lg text-sm text-red-600">
