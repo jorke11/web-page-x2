@@ -3,7 +3,9 @@
 import { useState, useEffect } from 'react';
 import WhatsAppFloat from '@/components/WhatsAppFloat';
 import Header from '@/components/Header';
+import KeychainShop from '@/components/KeychainShop';
 import FaqAccordion from '@/components/FaqAccordion';
+import { PLAN_PRICES, PLAN_NAMES } from '@/lib/plans';
 import { faqData } from '@/components/SchemaMarkup';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -331,8 +333,9 @@ const solutionCards = [
 
 const plans = [
   {
-    name: 'Plan Básico',
-    price: '$121.000',
+    slug: 'basico' as const,
+    name: PLAN_NAMES.basico,
+    price: PLAN_PRICES.basico,
     users: '3 usuarios',
     tagline: 'Diseñado para establecimientos que buscan organizar y controlar la operación esencial.',
     icon: ClipboardList,
@@ -355,8 +358,9 @@ const plans = [
     button: 'bg-green-600 hover:bg-green-700',
   },
   {
-    name: 'Plan Intermedio',
-    price: '$189.000',
+    slug: 'intermedio' as const,
+    name: PLAN_NAMES.intermedio,
+    price: PLAN_PRICES.intermedio,
     users: '5 usuarios',
     tagline: 'Orientado a lavaderos que requieren facturación electrónica, reservas e inventario.',
     icon: TrendingUp,
@@ -377,8 +381,9 @@ const plans = [
     button: 'bg-purple-600 hover:bg-purple-700',
   },
   {
-    name: 'Plan Avanzado',
-    price: '$221.000',
+    slug: 'avanzado' as const,
+    name: PLAN_NAMES.avanzado,
+    price: PLAN_PRICES.avanzado,
     users: 'Usuarios ilimitados',
     tagline: 'La solución integral definitiva con inteligencia artificial, registro audiovisual completo y certificado digital.',
     icon: Crown,
@@ -443,7 +448,8 @@ export default function Home() {
           <div className="absolute top-20 -right-40 w-96 h-96 bg-blue-600/20 rounded-full blur-3xl" />
           <div className="absolute bottom-0 -left-40 w-96 h-96 bg-purple-600/10 rounded-full blur-3xl" />
 
-          <div className="max-w-6xl mx-auto relative">
+          <div className="max-w-7xl mx-auto relative">
+            <div className="grid gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,3fr)] lg:items-start">
             <div className="grid lg:grid-cols-2 gap-16 items-center">
               <div>
                 <span className="inline-block bg-blue-500/10 border border-blue-400/30 text-blue-300 text-xs font-semibold tracking-wide px-3 py-1.5 rounded-full">
@@ -517,6 +523,8 @@ export default function Home() {
                   </div>
                 </div>
               </div>
+            </div>
+            <KeychainShop />
             </div>
           </div>
         </section>
@@ -659,7 +667,7 @@ export default function Home() {
                     </ul>
 
                     <a
-                      href="/contacto"
+                      href={`/contacto/?plan=${plan.slug}`}
                       className={`mt-auto block w-full text-white px-6 py-2.5 rounded-lg font-medium text-center transition-colors ${plan.button}`}
                     >
                       Elegir plan

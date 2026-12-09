@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { PLAN_NAMES, PLAN_PRICES, isPlanSlug } from '@/lib/plans';
 import { MessageCircle, Mail, MapPin, ArrowRight } from 'lucide-react';
 
 const contactOptions = [
@@ -40,6 +41,16 @@ export default function ContactForm() {
     mensaje: '',
     aceptaPrivacidad: false,
   });
+  // Si llega desde "Elegir plan" (?plan=avanzado), precarga motivo y mensaje.
+  useEffect(() => {
+    const plan = new URLSearchParams(window.location.search).get('plan');
+    if (!isPlanSlug(plan)) return;
+    setFormData((prev) => ({
+      ...prev,
+      motivo: prev.motivo || 'planes',
+      mensaje: prev.mensaje || `Hola, me interesa el ${PLAN_NAMES[plan]} (${PLAN_PRICES[plan]}/mes).`,
+    }));
+  }, []);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
